@@ -105,11 +105,17 @@ impl Ipv4 {
         tools.decimal_to_binary(&self.last_host_address_decimal_format())
     }
 
+    pub fn class(&self) -> String {
+        let tools = Ipv4Tools::new();
+        tools.get_class(&self.decimal_format(), self.cidr())
+    }
+
 }
 
 impl fmt::Display for Ipv4 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "Address IP: {}\nCIDR: {}\nMax users: {}\nSubnet Mask: {}\nNetwork: {}\nFirst host address: {}\nLast host address: {}\nBroadcast address: {}", 
+        write!(f, "Class: {}\nAddress IP: {}\nCIDR: {}\nMax users: {}\nSubnet Mask: {}\nNetwork: {}\nFirst host address: {}\nLast host address: {}\nBroadcast address: {}", 
+            self.class(),
             self.string_format(),
             self.cidr(),
             self.max_users(),
@@ -121,4 +127,3 @@ impl fmt::Display for Ipv4 {
         )
     }
 }
-

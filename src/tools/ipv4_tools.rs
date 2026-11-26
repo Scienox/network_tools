@@ -166,4 +166,74 @@ impl Ipv4Tools {
         broadcast_address_copy
     }
 
+    pub fn is_class_a(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+        if !self.is_cidr_valid(cidr) { panic!("Invalid CIDR"); }
+        if cidr >= 8 {
+            match ip_address[0] {
+                0..=127 => true,
+                _ => false 
+            }
+        } else {
+            false
+        }
+    }
+
+    pub fn is_class_b(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+        if !self.is_cidr_valid(cidr) { panic!("Invalid CIDR"); }
+        if cidr >= 16 {
+            match ip_address[0] {
+                128..=191 => true,
+                _ => false 
+            }
+        } else {
+            false
+            }   
+    }
+
+    pub fn is_class_c(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+        if !self.is_cidr_valid(cidr) { panic!("Invalid CIDR"); }
+        if cidr >= 4 {
+            match ip_address[0] {
+                192..=223 => true,
+                _ => false 
+            }
+        } else {
+            false
+            }
+    }
+
+    pub fn is_class_d(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+        if !self.is_cidr_valid(cidr) { panic!("Invalid CIDR"); }
+        if cidr >= 8 {
+            match ip_address[0] {
+                224..=239 => true,
+                _ => false
+            }
+        } else {
+            false
+        }
+    }
+
+    pub fn is_class_e(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+        if !self.is_cidr_valid(cidr) { panic!("Invalid CIDR"); }
+        if cidr >= 4 {
+            match ip_address[0] {
+                240..=255 => true,
+                _ => false
+            }
+        } else {
+            false
+        }
+    }
+
+    pub fn get_class(&self, ip_address: &[u8; 4], cidr: u8) -> String {
+        if !self.is_cidr_valid(cidr) { panic!("Invalid CIDR"); }
+        if self.is_class_a(&ip_address, cidr) { return "A".to_string(); }
+        if self.is_class_b(&ip_address, cidr) { return "B".to_string(); }
+        if self.is_class_c(&ip_address, cidr) { return "C".to_string(); }
+        if self.is_class_d(&ip_address, cidr) { return "D".to_string(); }
+        if self.is_class_e(&ip_address, cidr) { return "E".to_string(); }
+        panic!("Invalid IP address");
+    }
+
 }
