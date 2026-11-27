@@ -6,8 +6,8 @@ fn main() {
     let tools = Ipv4Tools::new();
 
 
-    let decimal_ip = tools.string_to_decimal("10.168.96.64");
-    let cidr = 30;
+    let decimal_ip = tools.string_to_decimal("255.255.255.255");
+    let cidr = 32;
 
     let ipv4 = Ipv4::new(decimal_ip, cidr);
 

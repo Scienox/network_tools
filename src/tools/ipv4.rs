@@ -1,5 +1,5 @@
 use std::fmt;
-use crate::tools::ipv4_tools::Ipv4Tools;
+use crate::tools::{ipv4_tools::Ipv4Tools};
 
 pub struct Ipv4 {
     decimal_format: [u8; 4],
@@ -110,12 +110,24 @@ impl Ipv4 {
         tools.get_class(&self.decimal_format(), self.cidr())
     }
 
+    pub fn role(&self) -> String {
+        let tools = Ipv4Tools::new();
+        tools.get_role(&self.decimal_format(), self.cidr())
+    }
+
+    pub fn scope(&self) -> String {
+        let tools = Ipv4Tools::new();
+        tools.get_scope(&self.decimal_format(), self.cidr())
+    }
+
 }
 
 impl fmt::Display for Ipv4 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "Class: {}\nAddress IP: {}\nCIDR: {}\nMax users: {}\nSubnet Mask: {}\nNetwork: {}\nFirst host address: {}\nLast host address: {}\nBroadcast address: {}", 
+        write!(f, "Class: {}\nRole: {}\nScope: {}\nAddress IP: {}\nCIDR: {}\nMax users: {}\nSubnet Mask: {}\nNetwork: {}\nFirst host address: {}\nLast host address: {}\nBroadcast address: {}", 
             self.class(),
+            self.role(),
+            self.scope(),
             self.string_format(),
             self.cidr(),
             self.max_users(),

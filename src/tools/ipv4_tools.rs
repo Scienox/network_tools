@@ -166,81 +166,56 @@ impl Ipv4Tools {
         broadcast_address_copy
     }
 
-    pub fn is_class_a(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
-        if !self.is_cidr_valid(cidr) { panic!("Invalid CIDR"); }
-        if cidr >= 8 {
-            match ip_address[0] {
-                0..=127 => true,
-                _ => false 
-            }
-        } else {
-            false
+    pub fn is_class_a(&self, ip_address: &[u8; 4]) -> bool {
+        match ip_address[0] {
+            0..=127 => true,
+            _ => false 
         }
     }
 
-    pub fn is_class_b(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
-        if !self.is_cidr_valid(cidr) { panic!("Invalid CIDR"); }
-        if cidr >= 16 {
-            match ip_address[0] {
-                128..=191 => true,
-                _ => false 
-            }
-        } else {
-            false
-            }   
+    pub fn is_class_b(&self, ip_address: &[u8; 4]) -> bool {
+        match ip_address[0] {
+            128..=191 => true,
+            _ => false 
+        } 
     }
 
-    pub fn is_class_c(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
-        if !self.is_cidr_valid(cidr) { panic!("Invalid CIDR"); }
-        if cidr >= 4 {
-            match ip_address[0] {
-                192..=223 => true,
-                _ => false 
-            }
-        } else {
-            false
-            }
-    }
-
-    pub fn is_class_d(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
-        if !self.is_cidr_valid(cidr) { panic!("Invalid CIDR"); }
-        if cidr >= 8 {
-            match ip_address[0] {
-                224..=239 => true,
-                _ => false
-            }
-        } else {
-            false
+    pub fn is_class_c(&self, ip_address: &[u8; 4]) -> bool {
+        match ip_address[0] {
+            192..=223 => true,
+            _ => false 
         }
     }
 
-    pub fn is_class_e(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
-        if !self.is_cidr_valid(cidr) { panic!("Invalid CIDR"); }
-        if cidr >= 4 {
-            match ip_address[0] {
-                240..=255 => true,
-                _ => false
-            }
-        } else {
-            false
+    pub fn is_class_d(&self, ip_address: &[u8; 4]) -> bool {
+        match ip_address[0] {
+            224..=239 => true,
+            _ => false
         }
     }
 
-    pub fn is_type_private(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
-        if self.is_class_a(&ip_address, cidr) {
+    pub fn is_class_e(&self, ip_address: &[u8; 4]) -> bool {
+        match ip_address[0] {
+            240..=255 => true,
+            _ => false
+        }
+    }
+
+    pub fn is_address_private(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+        if self.is_class_a(&ip_address) {
             if ip_address[0] == 10 && cidr >= 8 {
                 return true;
             } else { return false; }
         }
-        if self.is_class_b(&ip_address, cidr) {
-            if ip_address[0] == 172 && cidr >= 16 {
+        if self.is_class_b(&ip_address) {
+            if ip_address[0] == 172 && cidr >= 12 {
                 return match ip_address[1] {
                     16..=31 => true,
                     _ => false
                 };
             } else { false; }
         }
-        if self.is_class_c(&ip_address, cidr) {
+        if self.is_class_c(&ip_address) {
             if ip_address[0] == 192 && cidr >= 16 {
                 if ip_address[1] == 168 {
                     return true;
@@ -252,44 +227,80 @@ impl Ipv4Tools {
         }
     }
 
-    pub fn is_multicast(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
-        if self.is_class_d(&ip_address, cidr) { return true; } else { return false; }
+    pub fn is_address_non_standard(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+
+        if self.is_cgnat_address(ip_address, 10) && cidr < 10 { return true }
+        else if self.is_apipa_address(ip_address, 16) && cidr < 16 { return true }
+        else if self.is_loopback_address(ip_address, 8) && cidr < 8 { return true }
+        else if self.is_address_private(ip_address, 24) {
+            if self.is_class_a(ip_address) && cidr < 8 { return true }
+            else if self.is_class_b(ip_address) && cidr < 12 { return true } 
+            else if self.is_class_c(ip_address) && cidr < 16 { return true }
+            else { return false }
+        }
+        else if self.is_class_a(ip_address) && cidr < 8 { return true }
+        else if self.is_class_b(ip_address) && cidr < 16 { return true } 
+        else if self.is_class_c(ip_address) && cidr < 16 { return true }
+        else if self.is_class_d(ip_address) && cidr < 4 { return true }
+        else if self.is_class_e(ip_address) && cidr < 4 { return true }
+        else { false }
     }
 
-    pub fn is_reserved(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
-        if self.is_class_e(&ip_address, cidr) { return true; } else { return false }
+    pub fn is_multicast_address(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+        if self.is_class_d(&ip_address) && cidr >= 4 { return true; } else { return false; }
     }
 
-    pub fn is_loopback(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+    pub fn is_reserved_address(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+        if self.is_class_e(&ip_address) && cidr >= 4 { return true; } else { return false }
+    }
+
+    pub fn is_loopback_address(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
         if ip_address[0] == 127 && cidr >= 8 { return true } else { false }
     }
 
-    pub fn is_apipa(&self, ip_address: &[u8; 4], cidr: u8)-> bool {
+    pub fn is_apipa_address(&self, ip_address: &[u8; 4], cidr: u8)-> bool {
         if ip_address[0] == 169 && ip_address[1] == 254 && cidr >= 16 { return true } else { false }
     }
 
-    pub fn is_broadcast(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+    pub fn is_cgnat_address(&self, ip_address: &[u8; 4], cidr: u8)-> bool {
+        if ip_address[0] == 100 &&  match ip_address[1] { 64..=127 => true, _ => false } && cidr >= 10 { return true } else { false }
+    }
+
+    pub fn is_broadcast_address(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
         let broadcast = self.get_broadcast_address(&ip_address, cidr);
         if *ip_address == broadcast { return true } else { false }
     }
 
-    pub fn is_network(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+    pub fn is_network_address(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
         let network = self.get_network_address(&ip_address, &self.cidr_to_subnet_mask(cidr));
         if *ip_address == network { return true } else { false }
     }
 
-    pub fn get_type(&self, ip_address: &[u8;4], cidr: u8) -> String {
-        if !self.is_cidr_valid(cidr) {panic!("CIDR is invalid")}
-        if self.is_type_private(&ip_address, cidr) { return "Private".to_string(); } else { return "Public".to_string() }
+    pub fn get_role(&self, ip_address: &[u8;4], cidr: u8) -> String {
+        if self.is_network_address(&ip_address, cidr) { "Network".to_string() } 
+        else if self.is_broadcast_address(&ip_address, cidr) { "Broadcast".to_string() } 
+        else { "Host".to_string()  }
+    }
+
+    pub fn get_scope(&self, ip_address: &[u8; 4], cidr: u8) -> String {
+        if self.is_address_non_standard(ip_address, cidr) { return "Non-standard".to_string() }
+        else if self.is_multicast_address(ip_address, cidr) { return "Multicast".to_string(); }  // >= 4
+        else if self.is_reserved_address(ip_address, cidr) { return "Reserved".to_string() }  // >= 4
+        else if self.is_loopback_address(ip_address, cidr) { return "Loopback".to_string() }  // >= 8
+        else if self.is_cgnat_address(ip_address, cidr) { return "CGNAT".to_string(); }  // >= 10
+        else if self.is_apipa_address(ip_address, cidr) { return "APIPA".to_string() }  // >= 16        
+        else if self.is_address_private(ip_address, cidr) { return "Private".to_string() }
+        
+        else { return "Public".to_string() }
     }
 
     pub fn get_class(&self, ip_address: &[u8; 4], cidr: u8) -> String {
         if !self.is_cidr_valid(cidr) { panic!("Invalid CIDR"); }
-        if self.is_class_a(&ip_address, cidr) { return "A".to_string(); }
-        if self.is_class_b(&ip_address, cidr) { return "B".to_string(); }
-        if self.is_class_c(&ip_address, cidr) { return "C".to_string(); }
-        if self.is_class_d(&ip_address, cidr) { return "D".to_string(); }
-        if self.is_class_e(&ip_address, cidr) { return "E".to_string(); }
+        if self.is_class_a(&ip_address) { return "A".to_string(); }
+        if self.is_class_b(&ip_address) { return "B".to_string(); }
+        if self.is_class_c(&ip_address) { return "C".to_string(); }
+        if self.is_class_d(&ip_address) { return "D".to_string(); }
+        if self.is_class_e(&ip_address) { return "E".to_string(); }
         panic!("Invalid IP address");
     }
 
