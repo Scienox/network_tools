@@ -1,0 +1,27 @@
+# Reprise — Classification IPv4 en Rust (`Scope` & `Non-standard`)
+
+## 1. Ordre de priorité dans `get_scope`
+1. `Non-standard` : CIDR plus large que le seuil attendu (`cidr < seuil`).
+2. Plages spéciales / réservées (RFC 6890 / IANA) :
+   - `0.0.0.0/8` (seuil `/8`)
+   - `100.64.0.0/10` CGNAT (seuil `/10`)
+   - `127.0.0.0/8` Loopback (seuil `/8`)
+   - `169.254.0.0/16` APIPA (seuil `/16`)
+   - `192.0.0.0/24` IETF protocol (seuil `/24`)
+   - `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` TEST-NET (seuil `/24`)
+   - `198.18.0.0/15` Benchmarking (seuil `/15`)
+   - `224.0.0.0/4` Multicast (seuil `/4`)
+   - `240.0.0.0/4` Reserved (seuil `/4`)
+   - `255.255.255.255/32` Limited broadcast (`/32`)
+3. `Private` (RFC 1918) :
+   - `10.0.0.0/8` (seuil `/8`)
+   - `172.16.0.0/12` (seuil `/12` retenu, avant Classe B `< 16`)
+   - `192.168.0.0/16` (seuil `/16`)
+4. `Public` : le reste.
+
+## 2. Points à corriger / finaliser
+- Ajouter les plages spéciales manquantes (`0.0.0.0/8`, `192.0.0.0/24`, blocs TEST-NET, `198.18.0.0/15`, `240.0.0.0/4`) avant les classes historiques / `Public`.
+- Vérifier que `172.16.0.0/12` garde partout le seuil `/12` (pas `/16`).
+- Éviter qu'un test d'appartenance à une plage dépende d'un CIDR témoin trompeur.
+- Décider de l'affichage de `First/Last host` quand `Max users == 0` (ex. `/32`).
+- Écrire des tests unitaires `#[cfg(test)]` (`cargo test`) et partager la signature de `get_scope` si besoin d'aide.
