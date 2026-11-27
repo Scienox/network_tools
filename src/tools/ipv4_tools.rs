@@ -226,6 +226,32 @@ impl Ipv4Tools {
         }
     }
 
+    pub fn is_type_private(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+        if self.is_class_a(&ip_address, cidr) {
+            if ip_address[0] == 10 && cidr >= 8 {
+                return true;
+            } else { return false; }
+        }
+        if self.is_class_b(&ip_address, cidr) {
+            if ip_address[0] == 172 && cidr >= 16 {
+                return match ip_address[1] {
+                    16..=31 => true,
+                    _ => false
+                };
+            } else { false; }
+        }
+        if self.is_class_c(&ip_address, cidr) {
+            if ip_address[0] == 192 && cidr >= 16 {
+                if ip_address[1] == 168 {
+                    return true;
+                } else { false }
+            } else { false }
+        }
+        else {
+            return false;
+        }
+    }
+
     pub fn get_class(&self, ip_address: &[u8; 4], cidr: u8) -> String {
         if !self.is_cidr_valid(cidr) { panic!("Invalid CIDR"); }
         if self.is_class_a(&ip_address, cidr) { return "A".to_string(); }
