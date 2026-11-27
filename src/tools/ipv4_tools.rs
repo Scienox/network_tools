@@ -252,6 +252,37 @@ impl Ipv4Tools {
         }
     }
 
+    pub fn is_multicast(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+        if self.is_class_d(&ip_address, cidr) { return true; } else { return false; }
+    }
+
+    pub fn is_reserved(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+        if self.is_class_e(&ip_address, cidr) { return true; } else { return false }
+    }
+
+    pub fn is_loopback(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+        if ip_address[0] == 127 && cidr >= 8 { return true } else { false }
+    }
+
+    pub fn is_apipa(&self, ip_address: &[u8; 4], cidr: u8)-> bool {
+        if ip_address[0] == 169 && ip_address[1] == 254 && cidr >= 16 { return true } else { false }
+    }
+
+    pub fn is_broadcast(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+        let broadcast = self.get_broadcast_address(&ip_address, cidr);
+        if *ip_address == broadcast { return true } else { false }
+    }
+
+    pub fn is_network(&self, ip_address: &[u8; 4], cidr: u8) -> bool {
+        let network = self.get_network_address(&ip_address, &self.cidr_to_subnet_mask(cidr));
+        if *ip_address == network { return true } else { false }
+    }
+
+    pub fn get_type(&self, ip_address: &[u8;4], cidr: u8) -> String {
+        if !self.is_cidr_valid(cidr) {panic!("CIDR is invalid")}
+        if self.is_type_private(&ip_address, cidr) { return "Private".to_string(); } else { return "Public".to_string() }
+    }
+
     pub fn get_class(&self, ip_address: &[u8; 4], cidr: u8) -> String {
         if !self.is_cidr_valid(cidr) { panic!("Invalid CIDR"); }
         if self.is_class_a(&ip_address, cidr) { return "A".to_string(); }
